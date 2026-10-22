@@ -1,21 +1,21 @@
 #if canImport(Testing)
 import Testing
-import AccelerateSrc
+import Template
 
-@Suite("AccelerateSrc Swift Export Tests")
-struct AccelerateSrcExportTests {
-    @Test("AccelerateSrc swift module imported cleanly")
+@Suite("Template Swift Export Tests")
+struct TemplateExportTests {
+    @Test("Template swift module imported cleanly")
     func testSwiftModuleLoads() throws {
-        #expect(Bool(true), "AccelerateSrc swift module imported cleanly")
+        #expect(Bool(true), "Template swift module imported cleanly")
     }
 }
 #elseif canImport(XCTest)
 import XCTest
-import AccelerateSrc
+import Template
 
-final class AccelerateSrcExportTests: XCTestCase {
+final class TemplateExportTests: XCTestCase {
     func testSwiftModuleLoads() throws {
-        XCTAssertTrue(true, "AccelerateSrc swift module imported cleanly")
+        XCTAssertTrue(true, "Template swift module imported cleanly")
     }
 }
 #endif
