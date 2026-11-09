@@ -4,9 +4,9 @@ import AccelerateSrc
 
 @Suite("AccelerateSrc Swift Export Tests")
 struct AccelerateSrcExportTests {
-    @Test("AccelerateSrc swift module imported cleanly")
-    func testSwiftModuleLoads() throws {
-        #expect(Bool(true), "AccelerateSrc swift module imported cleanly")
+    @Test("AccelerateSrc exports framework configuration")
+    func testFrameworkConfiguration() throws {
+        #expect(AccelerateSrc.shared.FRAMEWORK_NAME == "Accelerate")
     }
 }
 #elseif canImport(XCTest)
@@ -14,8 +14,8 @@ import XCTest
 import AccelerateSrc
 
 final class AccelerateSrcExportTests: XCTestCase {
-    func testSwiftModuleLoads() throws {
-        XCTAssertTrue(true, "AccelerateSrc swift module imported cleanly")
+    func testFrameworkConfiguration() throws {
+        XCTAssertEqual(AccelerateSrc.shared.FRAMEWORK_NAME, "Accelerate")
     }
 }
 #endif

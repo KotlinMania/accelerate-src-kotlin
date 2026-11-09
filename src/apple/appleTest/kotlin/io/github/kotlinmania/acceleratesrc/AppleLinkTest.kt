@@ -1,12 +1,12 @@
 // port-lint: tests tests/lib.rs
 package io.github.kotlinmania.acceleratesrc
 
+import accelerate.cinterop.srotg_
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.alloc
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.value
-import accelerate.cinterop.srotg_
 import kotlin.test.Test
 import kotlin.test.assertEquals
 

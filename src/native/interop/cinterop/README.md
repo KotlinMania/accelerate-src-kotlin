@@ -20,6 +20,10 @@ The template default ships `Ffi.def` + `ffi_wrapper.{h,c}` with one real
 function (`ffi_errno`, a pointer-returning `errno` accessor) so the build
 wiring is provably correct before any library surface is added.
 
+This system-framework-only project retains the unused template definition as
+`Ffi.def.example`, outside active `*.def` discovery; `Accelerate.def` supplies
+the required framework bindings.
+
 ## How the wiring works
 
 `build.gradle.kts` (around the `if (nativeFfiEnabled)` block) does the work:
