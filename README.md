@@ -10,7 +10,7 @@ This is a Kotlin Multiplatform line-by-line transliteration port of [`accelerate
 
 ### Porting status
 
-This is an **in-progress port**. The goal is feature parity with the upstream Rust crate while providing a native Kotlin Multiplatform API. Every Kotlin file carries a `// port-lint: source <path>` header naming its upstream Rust counterpart so the AST-distance tool can track provenance.
+This is an **in-progress port**. The goal is feature parity with the upstream Rust crate while providing a native Kotlin Multiplatform API. Derived Kotlin source and tests retain valid `port-lint: source` or `port-lint: tests` provenance headers; Kotlin-specific glue has no invented upstream mapping.
 
 ---
 
@@ -62,15 +62,48 @@ dependencies {
 ./gradlew test
 ```
 
-### Targets
+### Targets and native framework scope
 
-- macOS arm64
-- Linux x64
-- Windows mingw-x64
-- iOS arm64 / simulator-arm64 (Swift export + XCFramework)
-- JS (browser + Node.js)
-- Wasm-JS (browser + Node.js)
-- Android (API 24+)
+The build retains all canonical targets: JVM, Android, JS, Wasm JS, Wasm WASI,
+Linux x64/ARM64, Windows x64, Android Native x64/ARM64, macOS ARM64, and the
+ARM64 device and simulator targets for iOS, tvOS and watchOS.
+
+Accelerate itself is an Apple system framework. Upstream `build.rs` links that
+framework; it does not compile a bundled BLAS or LAPACK implementation.
+`src/native/interop/cinterop/Accelerate.def` carries the same framework linker
+option, and `project.ffi.native.targets` attaches it to the seven retained Apple
+Native targets. The other project targets remain enabled but do not provide an
+Accelerate implementation. JNI and N-API are disabled for this Apple framework
+linkage crate.
+
+The native binding uses the existing canonical build flags with
+`project.ffi.native.compileWrapper=false`: the system framework supplies the
+implementation, so no placeholder C wrapper archive is built. Project-specific
+configuration lives in `gradle.properties` and the `.def` file; the root build
+script remains replaceable by the canonical template.
+
+### Local framework linkage verification
+
+`AppleLinkTest` calls the upstream `srotg_` entry point through the producer's
+cinterop. An independent consumer declares that symbol itself and supplies no
+framework linker flags, so its linkage must come from the producer dependency.
+On an Apple Silicon Mac with the dependencies already cached:
+
+```bash
+./gradlew macosArm64Test --offline --max-workers=1
+./gradlew -p verification/accelerate-consumer macosArm64Test --offline --max-workers=1
+```
+
+The consumer covers the upstream zero-rotation case and a nonzero 3/4 rotation.
+Its negative control must fail during linking with an unresolved `srotg_`
+symbol after the producer dependency is removed:
+
+```bash
+./gradlew -p verification/accelerate-consumer -Pprobe.includeProducer=false linkDebugTestMacosArm64 --rerun-tasks --offline --max-workers=1
+```
+
+This is local source-consumer evidence; it does not validate published Maven
+artifacts or execution on other Apple devices and simulators.
 
 ### Porting guidelines
 

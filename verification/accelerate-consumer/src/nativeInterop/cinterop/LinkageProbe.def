@@ -1,0 +1,3 @@
+package = linkageprobe
+---
+void srotg_(float *a, float *b, float *c, float *s);
